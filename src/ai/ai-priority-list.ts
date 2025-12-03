@@ -1,5 +1,3 @@
-// This is an AI-powered priority list to help users quickly book the most relevant train tickets.
-
 'use server';
 
 /**
@@ -22,8 +20,16 @@ const AiPriorityListInputSchema = z.object({
 
 export type AiPriorityListInput = z.infer<typeof AiPriorityListInputSchema>;
 
+const RouteSchema = z.object({
+    origin: z.string().describe("The starting station of the train route, e.g., 'Jakarta (GMR)'."),
+    destination: z.string().describe("The ending station of the train route, e.g., 'Bandung (BD)'."),
+    date: z.string().describe("The date or date range for monitoring, e.g., 'Any Weekend', 'Next 30 Days'."),
+    reason: z.string().describe("The AI's justification for this route's priority, e.g., 'Previously Booked', 'Popular Route'."),
+    priority: z.enum(['High', 'Medium', 'Low']).describe("The priority level assigned by the AI.")
+});
+
 const AiPriorityListOutputSchema = z.object({
-  priorityList: z.string().describe('A sorted list of available tickets based on user preferences and common trends.'),
+  priorityList: z.array(RouteSchema).describe('A sorted list of available tickets based on user preferences and common trends.'),
 });
 
 export type AiPriorityListOutput = z.infer<typeof AiPriorityListOutputSchema>;
@@ -46,7 +52,7 @@ const prompt = ai.definePrompt({
 
   Sort the available tickets, consider user preferences, and common routes/dates to create a priority list. The most relevant tickets should appear at the top of the list.
 
-  Return the sorted priority list.`,
+  Return the sorted priority list as a JSON array of objects.`,
 });
 
 const aiPriorityListFlow = ai.defineFlow(
