@@ -1,24 +1,18 @@
 'use server';
 
 import { z } from 'zod';
-
-export const TicketRequestSchema = z.object({
-  origin: z.string().min(3, { message: 'Origin must be at least 3 characters.' }),
-  destination: z.string().min(3, { message: 'Destination must be at least 3 characters.' }),
-  date: z.date({
-    required_error: 'A date is required.',
-  }),
-  seat: z.string().optional(),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
-});
+import { TicketRequestSchema } from '@/lib/schema';
 
 export async function submitTicketRequest(data: z.infer<typeof TicketRequestSchema>) {
   const validation = TicketRequestSchema.safeParse(data);
 
   if (!validation.success) {
+    // This is a simplified error handling. In a real app, you'd want to
+    // return the specific validation errors to the form.
+    const message = validation.error.errors.map(e => e.message).join(', ');
     return {
       success: false,
-      message: 'Invalid data provided.',
+      message: message || 'Invalid data provided.',
     };
   }
   

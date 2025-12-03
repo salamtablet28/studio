@@ -31,7 +31,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
-import { TicketRequestSchema, submitTicketRequest } from '@/app/actions';
+import { submitTicketRequest } from '@/app/actions';
+import { TicketRequestSchema } from '@/lib/schema';
 import { CalendarIcon, Loader2, Mail, MapPin, Ticket, User } from 'lucide-react';
 
 type TicketRequestFormValues = z.infer<typeof TicketRequestSchema>;
